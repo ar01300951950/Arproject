@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEV AR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&display=swap');
+    body {
+      font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding-top: 60px;
+    }
+    .container {
+      max-width: 1024px;
+      margin: auto;
+      padding: 20px;
+    }
+    .header {
+      background-color: #007bff;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 0;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+    .header-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .menu-icon {
+      cursor: pointer;
+    }
+    .menu-list {
+      position: fixed;
+      top: 0;
+      right: -250px;
+      width: 250px;
+      height: 100%;
+      background-color: #fff;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5);
+      transition: right 0.3s ease;
+      z-index: 90;
+      padding-top: 60px;
+    }
+    .menu-list.open {
+      right: 0;
+    }
+    .menu-item {
+      display: block;
+      padding: 15px 20px;
+      font-size: 1.1rem;
+      border-bottom: 1px solid #eee;
+      color: #333;
+      text-decoration: none;
+    }
+    .menu-item:hover {
+      background-color: #f0f0f0;
+    }
+    .close-icon {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      cursor: pointer;
+    }
+    .content-section {
+      display: none;
+    }
+    .content-section.active {
+      display: block;
+    }
+    .video-item, .blog-post-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .video-details, .blog-details {
+      padding-top: 15px;
+      width: 100%;
+      text-align: center;
+    }
+    .video-title, .blog-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    .video-description, .blog-summary {
+      font-size: 16px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .youtube-video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      max-width: 100%;
+      width: 100%;
+      background: #000;
+      border-radius: 6px;
+    }
+    .youtube-video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .button-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .action-button {
+      background-color: #e0e0e0;
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+    .action-button:hover {
+      background-color: #d0d0d0;
+    }
+    .social-icons-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .social-icon {
+      width: 30px;
+      height: 30px;
+      fill: #fff;
+      transition: transform 0.3s ease;
+    }
+    .social-icon:hover {
+      transform: scale(1.2);
+    }
+    .blog-post-img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .footer {
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .footer-text {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    #editor-container {
+      height: 300px;
+      background-color: #fff;
+    }
+    .ql-container {
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+    .ql-toolbar {
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .blog-content-full img {
+      max-width: 100%;
+      height: auto;
+    }
+    .search-box {
+        margin-bottom: 20px;
+        padding: 10px;
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-title">DEV AR</div>
+    <div class="menu-icon" id="menu-icon">
+      <i class="fas fa-bars fa-2x"></i>
+    </div>
+  </header>
+
+  <!-- Navigation Menu -->
+  <nav class="menu-list" id="menu-list">
+    <div class="close-icon" id="close-icon">
+      <i class="fas fa-times fa-2x text-gray-500"></i>
+    </div>
+    <a href="#home" class="menu-item" data-page="home">হোম</a>
+    <a href="#video-links" class="menu-item" data-page="video-links">ভিডিও লিংক</a>
+    <a href="#blog" class="menu-item" data-page="blog">ব্লগ</a>
+    <a href="#add-blog" class="menu-item" data-page="add-blog">ব্লগ যোগ করুন</a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- হোম পেজ -->
+    <section id="home-page" class="content-section active">
+      <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">সর্বশেষ ভিডিও</h1>
+      <div id="video-list-container"></div>
+    </section>
+
+    <!-- ভিডিও লিংক যোগ করার পেজ -->
+    <section id="video-links-page" class="content-section">
+      <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">ভিডিও লিংক জমা দিন</h1>
+      <form id="video-form" class="bg-white p-6 rounded-lg shadow-md">
+        <div class="mb-4">
+          <label for="videoLink" class="block text-gray-700 font-bold mb-2">ভিডিও লিংক:</label>
+          <input type="url" id="videoLink" name="videoLink" class="w-full px-3 py-2 border rounded-md" placeholder="YouTube ভিডিও লিংক" required>
+        </div>
+        <div class="mb-4">
+          <label for="videoTitle" class="block text-gray-700 font-bold mb-2">শিরোনাম (সর্বোচ্চ ১৫ শব্দ):</label>
+          <input type="text" id="videoTitle" name="videoTitle" class="w-full px-3 py-2 border rounded-md" placeholder="ভিডিওর শিরোনাম লিখুন" required maxlength="100">
+        </div>
+        <button type="submit" class="w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-md hover:bg-blue-600 transition">ভিডিও যোগ করুন</button>
+      </form>
+    </section>
+
+    <!-- ব্লগ পেজ -->
+    <section id="blog-page" class="content-section">
+      <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">ব্লগ</h1>
+      <input type="text" id="blog-search" class="search-box" placeholder="পোস্ট সার্চ করুন...">
+      <div id="blog-list-container"></div>
+    </section>
+    
+    <!-- একক ব্লগ পোস্ট পেজ -->
+    <section id="single-blog-post-page" class="content-section">
+      <div id="single-post-container" class="bg-white p-6 rounded-lg shadow-md">
+        <!-- এখানে একক ব্লগ পোস্ট দেখাবে -->
+      </div>
+    </section>
+
+    <!-- ব্লগ যোগ করার পেজ -->
+    <section id="add-blog-page" class="content-section">
+      <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">ব্লগ পোস্ট করুন</h1>
+      <form id="blog-post-form" class="bg-white p-6 rounded-lg shadow-md">
+        <div class="mb-4">
+          <label for="blogPostTitle" class="block text-gray-700 font-bold mb-2">শিরোনাম:</label>
+          <input type="text" id="blogPostTitle" name="blogPostTitle" class="w-full px-3 py-2 border rounded-md" required>
+        </div>
+        <div class="mb-4">
+          <label class="block text-gray-700 font-bold mb-2">পোস্টের বিষয়বস্তু:</label>
+          <div id="editor-container"></div>
+        </div>
+        <div class="mb-4">
+          <label for="uploaderName" class="block text-gray-700 font-bold mb-2">আপনার নাম:</label>
+          <input type="text" id="uploaderName" name="uploaderName" class="w-full px-3 py-2 border rounded-md" required>
+        </div>
+        <div class="mb-4">
+          <label for="uploaderEmail" class="block text-gray-700 font-bold mb-2">ইমেইল:</label>
+          <input type="email" id="uploaderEmail" name="uploaderEmail" class="w-full px-3 py-2 border rounded-md" required>
+        </div>
+        <div class="mb-4">
+          <label for="uploaderAddress" class="block text-gray-700 font-bold mb-2">ঠিকানা:</label>
+          <textarea id="uploaderAddress" name="uploaderAddress" rows="3" class="w-full px-3 py-2 border rounded-md" required></textarea>
+        </div>
+        <button type="submit" class="w-full bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-600 transition">পাবলিশ করুন</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer mt-10">
+    <div class="social-icons-container">
+      <a href="https://t.me/your_telegram_profile" target="_blank" title="Telegram">
+        <i class="fab fa-telegram fa-2x"></i>
+      </a>
+      <a href="https://www.facebook.com/your_facebook_page" target="_blank" title="Facebook">
+        <i class="fab fa-facebook fa-2x"></i>
+      </a>
+      <a href="https://wa.me/your_whatsapp_number" target="_blank" title="WhatsApp">
+        <i class="fab fa-whatsapp fa-2x"></i>
+      </a>
+      <a href="https://www.youtube.com/channel/your_channel_id" target="_blank" title="YouTube">
+        <i class="fab fa-youtube fa-2x"></i>
+      </a>
+    </div>
+    <p class="footer-text">&copy; <span id="currentYear"></span> DEV AR. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Firebase JavaScript SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, onSnapshot, query, orderBy, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    
+    setLogLevel('debug');
+
+    // Firebase Init
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let userId = null;
+    let isAuthReady = false;
+
+    // UI Elements
+    const menuIcon = document.getElementById('menu-icon');
+    const menuList = document.getElementById('menu-list');
+    const closeIcon = document.getElementById('close-icon');
+    const contentSections = document.querySelectorAll('.content-section');
+    const menuItems = document.querySelectorAll('.menu-item');
+
+    const videoListContainer = document.getElementById('video-list-container');
+    const blogListContainer = document.getElementById('blog-list-container');
+    const singlePostContainer = document.getElementById('single-post-container');
+    
+    const videoForm = document.getElementById('video-form');
+    const blogPostForm = document.getElementById('blog-post-form');
+    const blogSearchInput = document.getElementById('blog-search');
+
+    // Quill Rich Text Editor
+    let quill = null;
+
+    // State
+    let videoData = [];
+    let blogData = [];
+
+    // --- Authentication and Initialization ---
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            userId = user.uid;
+        } else {
+            if (typeof __initial_auth_token !== 'undefined') {
+                try {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } catch (error) {
+                    console.error("Custom token sign-in failed:", error);
+                    await signInAnonymously(auth);
+                }
+            } else {
+                await signInAnonymously(auth);
+            }
+        }
+        isAuthReady = true;
+        initializeAppLogic();
+    });
+
+    function initializeAppLogic() {
+        if (isAuthReady) {
+            setupEventListeners();
+            initializeQuillEditor();
+            handleRouting();
+            loadInitialData();
+            addDemoVideosIfEmpty();
+        }
+    }
+    
+    // --- Data Handling with Firestore ---
+    async function loadInitialData() {
+      if (!isAuthReady) return;
+      
+      const videoCollectionPath = `artifacts/${appId}/public/data/videos`;
+      const blogCollectionPath = `artifacts/${appId}/public/data/blogs`;
+
+      // Real-time listener for videos
+      onSnapshot(collection(db, videoCollectionPath), (snapshot) => {
+        videoData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderVideos();
+      }, (error) => {
+        console.error("Error fetching video data:", error);
+      });
+
+      // Real-time listener for blogs
+      onSnapshot(collection(db, blogCollectionPath), (snapshot) => {
+        blogData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderBlogList();
+      }, (error) => {
+        console.error("Error fetching blog data:", error);
+      });
+    }
+    
+    async function addDemoVideosIfEmpty() {
+        const videoCollectionRef = collection(db, `artifacts/${appId}/public/data/videos`);
+        const q = query(videoCollectionRef);
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+            console.log("Adding demo videos...");
+            const demoVideos = [
+                {
+                    link: "https://www.youtube.com/watch?v=Fj-y574fQcQ",
+                    title: "নতুন কোডিং জার্নি শুরু করুন"
+                },
+                {
+                    link: "https://www.youtube.com/watch?v=kR2e_s32R0E",
+                    title: "জাভাস্ক্রিপ্ট টিউটোরিয়াল"
+                }
+            ];
+            
+            for (const video of demoVideos) {
+                await addDoc(videoCollectionRef, { ...video, timestamp: Date.now() });
+            }
+        }
+    }
+
+    // --- UI Rendering ---
+    function renderPage(pageId) {
+      contentSections.forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function renderVideos() {
+      videoListContainer.innerHTML = '';
+      if (videoData.length === 0) {
+          videoListContainer.innerHTML = '<p class="text-center text-gray-500">এখনো কোনো ভিডিও যোগ করা হয়নি।</p>';
+          return;
+      }
+      videoData.forEach(data => {
+        const videoId = getYouTubeId(data.link);
+        if (!videoId) return;
+
+        const videoItem = document.createElement("div");
+        videoItem.className = "video-item";
+        videoItem.innerHTML = `
+          <div class="youtube-video-container">
+            <iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>
+          </div>
+          <div class="video-details">
+            <h2 class="video-title">${data.title}</h2>
+            <div class="button-container">
+              <a href="https://www.ssyoutube.com/watch?v=${videoId}" target="_blank" class="action-button">
+                <i class="fas fa-download mr-2"></i>
+                ডাউনলোড করুন
+              </a>
+              <a href="#" onclick="shareContent('${data.link}')" class="action-button">
+                <i class="fas fa-share-alt mr-2"></i>
+                শেয়ার করুন
+              </a>
+            </div>
+          </div>
+        `;
+        videoListContainer.appendChild(videoItem);
+      });
+    }
+
+    function renderBlogList(filteredData = blogData) {
+      blogListContainer.innerHTML = '';
+      if (filteredData.length === 0) {
+          blogListContainer.innerHTML = '<p class="text-center text-gray-500">এখনো কোনো ব্লগ পোস্ট করা হয়নি।</p>';
+          return;
+      }
+      filteredData.forEach(post => {
+        const postCard = document.createElement("div");
+        postCard.className = "blog-post-card cursor-pointer";
+        postCard.onclick = () => window.location.hash = `#blog&id=${post.id}`;
+        
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = post.content;
+        
+        const firstImage = tempDiv.querySelector('img');
+        const firstParagraph = tempDiv.querySelector('p');
+
+        const summary = firstParagraph ? firstParagraph.textContent.split('. ').slice(0, 2).join('. ') + '...' : 'কোনো বিবরণ নেই...';
+        
+        postCard.innerHTML = `
+          ${firstImage ? `<img src="${firstImage.src}" class="blog-post-img" alt="Blog Post Image">` : ''}
+          <div class="blog-details">
+            <h2 class="blog-title">${post.title}</h2>
+            <p class="blog-summary">${summary}</p>
+            <p class="text-sm text-gray-400 mt-2">প্রকাশ করেছেন: ${post.authorName || 'অজানা'}</p>
+          </div>
+        `;
+        blogListContainer.appendChild(postCard);
+      });
+    }
+    
+    async function renderSinglePost(postId) {
+      const docRef = doc(db, `artifacts/${appId}/public/data/blogs`, postId);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+          const post = docSnap.data();
+          singlePostContainer.innerHTML = `
+            <div class="mb-4 text-center">
+              <h1 class="text-3xl font-bold text-gray-800">${post.title}</h1>
+              <p class="text-sm text-gray-500 mt-2">প্রকাশ করেছেন: ${post.authorName || 'অজানা'}</p>
+            </div>
+            <div class="blog-content-full">${post.content}</div>
+            <div class="button-container mt-6">
+              <a href="#" onclick="shareBlog('${window.location.href.split('#')[0]}#blog&id=${postId}')" class="action-button">
+                 <i class="fas fa-share-alt mr-2"></i>
+                এই পোস্টটি শেয়ার করুন
+              </a>
+            </div>
+          `;
+          renderPage('single-blog-post-page');
+      } else {
+          singlePostContainer.innerHTML = '<p class="text-center text-gray-500">পোস্টটি পাওয়া যায়নি।</p>';
+      }
+    }
+
+    // --- Helper Functions ---
+    function getYouTubeId(url) {
+        try {
+            const urlObj = new URL(url);
+            if (urlObj.hostname.includes('youtube.com')) {
+                return urlObj.searchParams.get('v');
+            }
+            if (urlObj.hostname.includes('youtu.be')) {
+                return urlObj.pathname.substring(1);
+            }
+        } catch (e) {
+            return null;
+        }
+        return null;
+    }
+    
+    window.shareContent = function(videoLink) {
+      if (navigator.share) {
+        navigator.share({
+          title: document.title,
+          url: videoLink,
+        }).catch(console.error);
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = videoLink;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        // Do not use alert, using it for demonstration purposes only
+        // alert("ভিডিও লিংক কপি করা হয়েছে!");
+      }
+    };
+    
+    window.shareBlog = function(blogLink) {
+      if (navigator.share) {
+        navigator.share({
+          title: "আমার ব্লগ থেকে একটি পোস্ট",
+          url: blogLink,
+        }).catch(console.error);
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = blogLink;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        // Do not use alert, using it for demonstration purposes only
+        // alert("ব্লগ লিংক কপি করা হয়েছে!");
+      }
+    };
+
+    // --- Event Listeners and Routing ---
+    function handleRouting() {
+      const hash = window.location.hash.substring(1);
+      const params = new URLSearchParams(hash);
+      const page = params.get('page') || (hash.startsWith('blog&id=') ? 'single-blog-post' : 'home');
+      const postId = params.get('id');
+
+      if (page === 'single-blog-post' && postId) {
+          renderSinglePost(postId);
+      } else {
+          const pageId = page + '-page';
+          renderPage(pageId);
+      }
+    }
+
+    function setupEventListeners() {
+      menuIcon.addEventListener('click', () => {
+        menuList.classList.add('open');
+      });
+      closeIcon.addEventListener('click', () => {
+        menuList.classList.remove('open');
+      });
+      menuItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          const page = item.dataset.page;
+          window.location.hash = `page=${page}`;
+          menuList.classList.remove('open');
+        });
+      });
+      window.addEventListener('hashchange', handleRouting);
+      
+      // Video Form Submission
+      videoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const link = document.getElementById('videoLink').value;
+        const title = document.getElementById('videoTitle').value;
+        
+        const videoCollectionRef = collection(db, `artifacts/${appId}/public/data/videos`);
+
+        try {
+          await addDoc(videoCollectionRef, { link, title, timestamp: Date.now() });
+          // alert("ভিডিও সফলভাবে যোগ করা হয়েছে!");
+          videoForm.reset();
+        } catch (e) {
+          console.error("Error adding document: ", e);
+          // alert("ভিডিও যোগ করতে ব্যর্থ হয়েছে।");
+        }
+      });
+
+      // Blog Form Submission
+      blogPostForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('blogPostTitle').value;
+        const content = quill.root.innerHTML;
+        const authorName = document.getElementById('uploaderName').value;
+        const authorEmail = document.getElementById('uploaderEmail').value;
+        const authorAddress = document.getElementById('uploaderAddress').value;
+
+        const blogCollectionRef = collection(db, `artifacts/${appId}/public/data/blogs`);
+
+        try {
+          await addDoc(blogCollectionRef, {
+            title,
+            content,
+            authorName,
+            authorEmail,
+            authorAddress,
+            timestamp: Date.now()
+          });
+          // alert("ব্লগ সফলভাবে পাবলিশ হয়েছে!");
+          blogPostForm.reset();
+          quill.setContents([]);
+        } catch (e) {
+          console.error("Error adding document: ", e);
+          // alert("ব্লগ পোস্ট করতে ব্যর্থ হয়েছে।");
+        }
+      });
+      
+      // Blog Search Functionality
+      blogSearchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const filteredPosts = blogData.filter(post => 
+          post.title.toLowerCase().includes(searchTerm) || 
+          (post.content && post.content.toLowerCase().includes(searchTerm))
+        );
+        renderBlogList(filteredPosts);
+      });
+    }
+
+    function initializeQuillEditor() {
+      quill = new Quill('#editor-container', {
+        theme: 'snow',
+        modules: {
+          toolbar: [
+            [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'color': [] }, { 'background': [] }],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            [{ 'indent': '-1'}, { 'indent': '+1' }],
+            ['link', 'image'],
+            ['clean']
+          ]
+        }
+      });
+    }
+
+    // --- Initial Load Logic ---
+    window.addEventListener('load', () => {
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+      initializeAppLogic();
+    });
+  </script>
+</body>
+</html>
